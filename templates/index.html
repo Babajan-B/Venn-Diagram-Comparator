@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Venn Diagram Comparator - Multi-Group Analysis v2</title>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <script>
+        console.log('Venn Diagram Comparator v2.0 - Cache-busted version');
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container { max-width: 1700px; margin: 0 auto; }
+        
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        header h1 { font-size: 2.5rem; margin-bottom: 10px; }
+        header p { font-size: 1.1rem; opacity: 0.9; }
+        
+        .main-grid {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 20px;
+        }
+        
+        @media (max-width: 1200px) {
+            .main-grid { grid-template-columns: 1fr; }
+        }
+        
+        .panel {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        
+        .panel h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .set-row {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            border: 1px solid #e0e0e0;
+            transition: all 0.3s ease;
+        }
+        
+        .set-row:hover { border-color: #667eea; }
+        .set-row.selected { border-color: #28a745; background: #e8f5e9; }
+        
+        .set-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .set-number {
+            background: #667eea;
+            color: white;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.85rem;
+        }
+        
+        .set-select { margin-right: 8px; }
+        .set-select input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #28a745;
+        }
+        
+        .remove-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1rem;
+            line-height: 1;
+        }
+        
+        .input-group { margin-bottom: 8px; }
+        .input-group label {
+            display: block;
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 3px;
+        }
+        
+        .input-group input,
+        .input-group textarea {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+        
+        .input-group textarea {
+            min-height: 50px;
+            resize: vertical;
+            font-family: monospace;
+            font-size: 0.8rem;
+        }
+        
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4); }
+        
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+        .btn-secondary:hover { background: #e0e0e0; }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, #ff9800 0%, #ffc107 100%);
+            color: white;
+        }
+        
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none !important; }
+        
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        
+        /* Result Areas */
+        .result-area {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .result-area img {
+            max-width: 100%;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .placeholder {
+            padding: 50px 20px;
+            color: #999;
+            text-align: center;
+        }
+        
+        .placeholder-icon { font-size: 3.5rem; margin-bottom: 15px; }
+        
+        /* Feature Display Below Image */
+        .features-display {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            text-align: left;
+            border-left: 4px solid #667eea;
+        }
+        
+        .features-display h4 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+        
+        .features-display .feature-count {
+            color: #667eea;
+            font-weight: bold;
+        }
+        
+        .features-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            max-height: 200px;
+            overflow-y: auto;
+            padding: 10px;
+            background: white;
+            border-radius: 6px;
+        }
+        
+        .feature-tag {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+        
+        /* Region Selector */
+        .region-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+            padding: 15px;
+            background: #f0f0f0;
+            border-radius: 8px;
+        }
+        
+        .region-btn {
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        
+        .region-btn:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .region-btn.active {
+            border-color: #667eea;
+            background: #e3f2fd;
+        }
+        
+        .region-btn h5 {
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .region-btn .count {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .region-btn .pure-count {
+            font-size: 0.75rem;
+            color: #28a745;
+        }
+        
+        /* Combinations Table */
+        .combinations-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 0.9rem;
+        }
+        
+        .combinations-table th,
+        .combinations-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .combinations-table th {
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+        
+        .combinations-table tr:hover {
+            background: #f5f5f5;
+        }
+        
+        .combinations-table .combo-size {
+            background: #667eea;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+        }
+        
+        .combinations-table .count-badge {
+            background: #28a745;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-weight: bold;
+        }
+        
+        .combinations-table .view-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        
+        /* Tabs */
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .tab {
+            padding: 10px 18px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #666;
+            font-weight: 500;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+        }
+        
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+        
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        /* Multi-Group Section */
+        .multi-group-section {
+            background: #fff3e0;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid #ffcc80;
+        }
+        
+        .multi-group-section h3 {
+            font-size: 1rem;
+            color: #e65100;
+            margin-bottom: 10px;
+        }
+        
+        .group-comparison-result {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            border: 2px solid #667eea;
+        }
+        
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .comparison-card {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .comparison-card h4 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        /* Info Badge */
+        .info-badge {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            margin-left: 8px;
+        }
+        
+        /* Loading & Error */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+        .loading.active { display: block; }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .error-message {
+            background: #ffe0e0;
+            color: #c00;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        /* Sort Controls */
+        .sort-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            align-items: center;
+        }
+        
+        .sort-controls select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔵 Multi-Group Venn Comparator</h1>
+            <p>Compare sets, view common features between any groups, analyze all combinations</p>
+            <p style="font-size: 0.8rem; opacity: 0.7; margin-top: 5px;">v2.0 - If you see errors, press Ctrl+Shift+R to hard refresh</p>
+        </header>
+        
+        <div class="main-grid">
+            <div class="input-section">
+                <div class="panel">
+                    <h2>Input Sets <span class="info-badge" id="set-count">2/10</span></h2>
+                    
+                    <!-- Custom Group Analysis -->
+                    <div class="multi-group-section">
+                        <h3>📊 Custom Group Analysis</h3>
+                        <p style="font-size: 0.85rem; color: #666; margin-bottom: 10px;">
+                            Select sets to analyze specific groups:
+                        </p>
+                        <div class="button-group">
+                            <button class="btn btn-success" onclick="analyzeSelectedGroups()" id="analyze-selected-btn" disabled>
+                                Analyze Selected
+                            </button>
+                            <button class="btn btn-secondary" onclick="selectAllSets(true)">All</button>
+                            <button class="btn btn-secondary" onclick="selectAllSets(false)">Clear</button>
+                        </div>
+                    </div>
+                    
+                    <div id="sets-container"></div>
+                    
+                    <div class="button-group">
+                        <button class="btn btn-secondary" onclick="addSet()" id="add-btn">+ Add Set</button>
+                        <button class="btn btn-primary" onclick="analyzeSets()">Analyze All</button>
+                    </div>
+                    
+                    <div style="margin-top: 15px; padding-top: 15px; border-top: 1px dashed #ddd;">
+                        <button class="btn btn-secondary" onclick="loadSampleData()">📊 Sample Data</button>
+                        <button class="btn btn-secondary" onclick="clearAll()">🗑️ Clear</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="result-section">
+                <div class="panel">
+                    <h2>Results</h2>
+                    
+                    <div class="tabs">
+                        <button class="tab active" onclick="switchTab('diagram')">Venn Diagram</button>
+                        <button class="tab" onclick="switchTab('graph')">Graph View</button>
+                        <button class="tab" onclick="switchTab('combinations')">All Combinations</button>
+                    </div>
+                    
+                    <div id="error-container"></div>
+                    
+                    <div class="loading" id="loading">
+                        <div class="spinner"></div>
+                        <p>Analyzing...</p>
+                    </div>
+                    
+                    <!-- Venn Diagram Tab -->
+                    <div class="tab-content active" id="tab-diagram">
+                        <div class="result-area" id="diagram-result">
+                            <div class="placeholder">
+                                <div class="placeholder-icon">📊</div>
+                                <p>Enter sets and click "Analyze" to generate Venn diagram</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Region Selector -->
+                        <div id="region-selector" style="display: none;">
+                            <h3 style="margin-bottom: 10px;">👇 Click a region to see its features:</h3>
+                            <div class="region-selector" id="region-buttons"></div>
+                        </div>
+                        
+                        <!-- Features Display -->
+                        <div id="features-display" style="display: none;">
+                            <div class="features-display">
+                                <h4>
+                                    <span id="selected-region-label">Region</span>
+                                    (<span class="feature-count" id="selected-region-count">0</span> features)
+                                </h4>
+                                <div class="features-list" id="selected-region-features"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Graph View Tab -->
+                    <div class="tab-content" id="tab-graph">
+                        <div class="result-area" id="graph-result">
+                            <div class="placeholder">
+                                <div class="placeholder-icon">🕸️</div>
+                                <p>Network graph showing all set relationships</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Combinations Tab -->
+                    <div class="tab-content" id="tab-combinations">
+                        <div class="sort-controls">
+                            <label>Sort by:</label>
+                            <select id="sort-by" onchange="sortCombinations()">
+                                <option value="size-desc">Group Size (Large to Small)</option>
+                                <option value="size-asc">Group Size (Small to Large)</option>
+                                <option value="count-desc">Feature Count (High to Low)</option>
+                                <option value="count-asc">Feature Count (Low to High)</option>
+                                <option value="name">Name</option>
+                            </select>
+                        </div>
+                        <div id="combinations-result">
+                            <div class="placeholder">
+                                <div class="placeholder-icon">📋</div>
+                                <p>All combinations will appear here</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let setCount = 0;
+        const maxSets = 10;
+        let currentRegionData = null;
+        let currentCombinations = null;
+        let currentSetsData = null;
+        let currentSelectedIndices = null;
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            addSet();
+            addSet();
+        });
+        
+        function addSet() {
+            if (setCount >= maxSets) return;
+            
+            setCount++;
+            const container = document.getElementById('sets-container');
+            
+            const setRow = document.createElement('div');
+            setRow.className = 'set-row';
+            setRow.id = `set-${setCount}`;
+            setRow.dataset.index = setCount - 1;
+            setRow.innerHTML = `
+                <div class="set-header">
+                    <div style="display: flex; align-items: center;">
+                        <label class="set-select">
+                            <input type="checkbox" onchange="updateSelection()" ${setCount <= 2 ? 'checked' : ''}>
+                        </label>
+                        <span class="set-number">${setCount}</span>
+                    </div>
+                    ${setCount > 2 ? `<button class="remove-btn" onclick="removeSet(${setCount})">×</button>` : ''}
+                </div>
+                <div class="input-group">
+                    <label>Set Label</label>
+                    <input type="text" class="set-label" value="Set ${setCount}">
+                </div>
+                <div class="input-group">
+                    <label>Features (one per line)</label>
+                    <textarea class="set-features" placeholder="feature1&#10;feature2&#10;feature3"></textarea>
+                </div>
+            `;
+            
+            container.appendChild(setRow);
+            updateSetCounter();
+            updateSelection();
+        }
+        
+        function removeSet(id) {
+            const row = document.getElementById(`set-${id}`);
+            if (row) {
+                row.remove();
+                setCount--;
+                renumberSets();
+                updateSetCounter();
+                updateSelection();
+            }
+        }
+        
+        function renumberSets() {
+            document.querySelectorAll('.set-row').forEach((row, index) => {
+                const num = index + 1;
+                row.id = `set-${num}`;
+                row.dataset.index = index;
+                row.querySelector('.set-number').textContent = num;
+                const removeBtn = row.querySelector('.remove-btn');
+                if (removeBtn) removeBtn.onclick = () => removeSet(num);
+                const labelInput = row.querySelector('.set-label');
+                if (labelInput.value.startsWith('Set ')) labelInput.value = `Set ${num}`;
+            });
+        }
+        
+        function updateSetCounter() {
+            document.getElementById('set-count').textContent = `${setCount}/${maxSets}`;
+            document.getElementById('add-btn').disabled = setCount >= maxSets;
+        }
+        
+        function updateSelection() {
+            const selected = document.querySelectorAll('.set-row input[type="checkbox"]:checked').length;
+            document.getElementById('analyze-selected-btn').disabled = selected < 2;
+            document.querySelectorAll('.set-row').forEach(row => {
+                const cb = row.querySelector('input[type="checkbox"]');
+                row.classList.toggle('selected', cb.checked);
+            });
+        }
+        
+        function selectAllSets(select) {
+            document.querySelectorAll('.set-row input[type="checkbox"]').forEach(cb => cb.checked = select);
+            updateSelection();
+        }
+        
+        function getSetsData() {
+            const sets = [];
+            document.querySelectorAll('.set-row').forEach(row => {
+                sets.push({
+                    label: row.querySelector('.set-label').value || 'Unnamed',
+                    features: row.querySelector('.set-features').value
+                });
+            });
+            return sets;
+        }
+        
+        function getSelectedIndices() {
+            const indices = [];
+            document.querySelectorAll('.set-row').forEach((row, index) => {
+                if (row.querySelector('input[type="checkbox"]').checked) indices.push(index);
+            });
+            return indices;
+        }
+        
+        async function analyzeSets() {
+            const sets = getSetsData();
+            currentSetsData = sets;
+            currentSelectedIndices = null;
+            
+            if (sets.length < 2) { showError('Need at least 2 sets'); return; }
+            if (sets.some(s => !s.features.trim())) { showError('Enter features for all sets'); return; }
+            
+            console.log('Sending analyze request with sets:', sets);
+            
+            showLoading(true);
+            hideError();
+            
+            try {
+                const response = await fetch('/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sets })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    console.log('Received data:', data);
+                    currentRegionData = data.region_data;
+                    currentCombinations = data.all_combinations;
+                    displayResults(data);
+                } else {
+                    console.error('Server error:', data.error);
+                    showError(data.error);
+                }
+            } catch (error) {
+                console.error('Fetch error:', error);
+                showError('Error: ' + error.message);
+            } finally {
+                showLoading(false);
+            }
+        }
+        
+        async function analyzeSelectedGroups() {
+            const sets = getSetsData();
+            const selectedIndices = getSelectedIndices();
+            
+            if (selectedIndices.length < 2) { showError('Select at least 2 sets'); return; }
+            
+            currentSetsData = sets;
+            currentSelectedIndices = selectedIndices;
+            
+            showLoading(true);
+            hideError();
+            
+            try {
+                const response = await fetch('/analyze-custom', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sets, selected_indices: selectedIndices })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    currentRegionData = data.region_data;
+                    currentCombinations = data.all_combinations;
+                    displayResults(data, true);
+                } else {
+                    showError(data.error);
+                }
+            } catch (error) {
+                showError('Error: ' + error.message);
+            } finally {
+                showLoading(false);
+            }
+        }
+        
+        function displayResults(data, isCustom = false) {
+            console.log('displayResults called with:', data);
+            
+            if (!data) {
+                console.error('No data received');
+                showError('No data received from server');
+                return;
+            }
+            
+            // Venn Diagram
+            const diagramResult = document.getElementById('diagram-result');
+            const title = isCustom && data.selected_labels ? `Custom: ${data.selected_labels.join(' + ')}` : 'Venn Diagram';
+            diagramResult.innerHTML = `
+                <h3 style="margin-bottom: 15px; color: #667eea;">${title}</h3>
+                <img src="data:image/png;base64,${data.image}" alt="Venn Diagram">
+            `;
+            
+            // Graph
+            if (data.graph_image) {
+                document.getElementById('graph-result').innerHTML = `
+                    <img src="data:image/png;base64,${data.graph_image}" alt="Graph">
+                `;
+            }
+            
+            // Region Buttons
+            if (data.region_data) {
+                displayRegionButtons(data.region_data);
+            } else {
+                console.warn('No region_data in response');
+            }
+            
+            // Combinations Table
+            if (data.all_combinations) {
+                displayCombinations(data.all_combinations);
+            } else {
+                console.warn('No all_combinations in response');
+            }
+            
+            // Clear previous feature display
+            document.getElementById('features-display').style.display = 'none';
+        }
+        
+        function displayRegionButtons(regionData) {
+            const container = document.getElementById('region-buttons');
+            const selector = document.getElementById('region-selector');
+            
+            if (!regionData) return;
+            
+            let html = '';
+            for (const [key, data] of Object.entries(regionData)) {
+                if (data.count > 0 || key.includes(',')) {
+                    const pureText = data.pure_count !== undefined && data.pure_count !== data.count 
+                        ? `<div class="pure-count">${data.pure_count} unique</div>` : '';
+                    
+                    html += `
+                        <div class="region-btn" onclick="selectRegion('${key}')" data-key="${key}">
+                            <h5>${data.label}</h5>
+                            <div class="count">${data.count}</div>
+                            ${pureText}
+                        </div>
+                    `;
+                }
+            }
+            
+            container.innerHTML = html;
+            selector.style.display = 'block';
+        }
+        
+        function selectRegion(key) {
+            // Update active state
+            document.querySelectorAll('.region-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.region-btn[data-key="${key}"]`).classList.add('active');
+            
+            // Show features
+            const data = currentRegionData[key];
+            if (data) {
+                document.getElementById('selected-region-label').textContent = data.label;
+                document.getElementById('selected-region-count').textContent = data.count;
+                
+                const featuresContainer = document.getElementById('selected-region-features');
+                if (data.items && data.items.length > 0) {
+                    featuresContainer.innerHTML = data.items.map(item => 
+                        `<span class="feature-tag">${escapeHtml(item)}</span>`
+                    ).join('');
+                } else {
+                    featuresContainer.innerHTML = '<span style="color: #999;">No features in this region</span>';
+                }
+                
+                document.getElementById('features-display').style.display = 'block';
+            }
+        }
+        
+        function displayCombinations(combinations) {
+            if (!combinations) return;
+            
+            const container = document.getElementById('combinations-result');
+            
+            let html = `
+                <table class="combinations-table">
+                    <thead>
+                        <tr>
+                            <th>Group Size</th>
+                            <th>Sets</th>
+                            <th>Common Features</th>
+                            <th>Unique to Group</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            for (const [key, data] of Object.entries(combinations)) {
+                html += `
+                    <tr data-size="${data.size}" data-count="${data.intersection_count}" data-name="${data.label}">
+                        <td><span class="combo-size">${data.size} sets</span></td>
+                        <td>${data.label}</td>
+                        <td><span class="count-badge">${data.intersection_count}</span></td>
+                        <td><span class="count-badge" style="background: #ff9800;">${data.pure_count}</span></td>
+                        <td><button class="view-btn" onclick="viewComboFeatures('${key}')">View</button></td>
+                    </tr>
+                `;
+            }
+            
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+        
+        function viewComboFeatures(key) {
+            const data = currentCombinations[key];
+            if (data) {
+                // Switch to diagram tab and show features
+                switchTab('diagram');
+                
+                document.getElementById('selected-region-label').textContent = data.label + ' (Common)';
+                document.getElementById('selected-region-count').textContent = data.intersection_count;
+                
+                const featuresContainer = document.getElementById('selected-region-features');
+                if (data.intersection_all.length > 0) {
+                    featuresContainer.innerHTML = data.intersection_all.map(item => 
+                        `<span class="feature-tag">${escapeHtml(item)}</span>`
+                    ).join('');
+                } else {
+                    featuresContainer.innerHTML = '<span style="color: #999;">No common features</span>';
+                }
+                
+                document.getElementById('features-display').style.display = 'block';
+                
+                // Scroll to features
+                document.getElementById('features-display').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+        
+        function sortCombinations() {
+            const sortBy = document.getElementById('sort-by').value;
+            const tbody = document.querySelector('.combinations-table tbody');
+            if (!tbody) return;
+            
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            
+            rows.sort((a, b) => {
+                if (sortBy === 'size-desc') return parseInt(b.dataset.size) - parseInt(a.dataset.size);
+                if (sortBy === 'size-asc') return parseInt(a.dataset.size) - parseInt(b.dataset.size);
+                if (sortBy === 'count-desc') return parseInt(b.dataset.count) - parseInt(a.dataset.count);
+                if (sortBy === 'count-asc') return parseInt(a.dataset.count) - parseInt(b.dataset.count);
+                if (sortBy === 'name') return a.dataset.name.localeCompare(b.dataset.name);
+                return 0;
+            });
+            
+            rows.forEach(row => tbody.appendChild(row));
+        }
+        
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+        }
+        
+        function showLoading(show) {
+            document.getElementById('loading').classList.toggle('active', show);
+        }
+        
+        function showError(message) {
+            document.getElementById('error-container').innerHTML = `<div class="error-message">${message}</div>`;
+        }
+        
+        function hideError() {
+            document.getElementById('error-container').innerHTML = '';
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        function loadSampleData() {
+            const samples = [
+                { label: 'iPhone 15', features: '5G\nFaceID\nWireless Charging\nOLED Display\nDual Camera\nA17 Chip\nUSB-C\nWater Resistant' },
+                { label: 'Samsung S24', features: '5G\nFingerprint\nWireless Charging\nOLED Display\nTriple Camera\nSnapdragon 8\nUSB-C\nWater Resistant\nS Pen' },
+                { label: 'Pixel 8', features: '5G\nFaceID\nFingerprint\nWireless Charging\nOLED Display\nDual Camera\nTensor G3\nUSB-C\nWater Resistant\nAI Features' },
+                { label: 'OnePlus 12', features: '5G\nFingerprint\nWireless Charging\nOLED Display\nTriple Camera\nSnapdragon 8\nUSB-C\nFast Charging\nAlert Slider' }
+            ];
+            
+            document.getElementById('sets-container').innerHTML = '';
+            setCount = 0;
+            
+            samples.forEach((s, i) => {
+                setCount++;
+                const row = document.createElement('div');
+                row.className = 'set-row';
+                row.id = `set-${setCount}`;
+                row.dataset.index = i;
+                row.innerHTML = `
+                    <div class="set-header">
+                        <div style="display: flex; align-items: center;">
+                            <label class="set-select">
+                                <input type="checkbox" onchange="updateSelection()" checked>
+                            </label>
+                            <span class="set-number">${setCount}</span>
+                        </div>
+                        ${setCount > 2 ? `<button class="remove-btn" onclick="removeSet(${setCount})">×</button>` : ''}
+                    </div>
+                    <div class="input-group">
+                        <label>Set Label</label>
+                        <input type="text" class="set-label" value="${s.label}">
+                    </div>
+                    <div class="input-group">
+                        <label>Features</label>
+                        <textarea class="set-features">${s.features}</textarea>
+                    </div>
+                `;
+                document.getElementById('sets-container').appendChild(row);
+            });
+            
+            updateSetCounter();
+            updateSelection();
+        }
+        
+        function clearAll() {
+            document.getElementById('sets-container').innerHTML = '';
+            setCount = 0;
+            addSet(); addSet();
+            
+            ['diagram-result', 'graph-result', 'combinations-result'].forEach(id => {
+                document.getElementById(id).innerHTML = `
+                    <div class="placeholder">
+                        <div class="placeholder-icon">${id === 'diagram-result' ? '📊' : id === 'graph-result' ? '🕸️' : '📋'}</div>
+                        <p>Results will appear here</p>
+                    </div>
+                `;
+            });
+            
+            document.getElementById('region-selector').style.display = 'none';
+            document.getElementById('features-display').style.display = 'none';
+            currentRegionData = null;
+            currentCombinations = null;
+        }
+    </script>
+</body>
+</html>
